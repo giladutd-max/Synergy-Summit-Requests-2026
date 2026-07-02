@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Design Synergy Summit 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #F0EDE6;
+      --dark: #161614;
+      --gold: #8B7355;
+      --gold-light: #A8946A;
+      --text: #2C2C2A;
+      --muted: #7A7670;
+      --border: #D8D4CC;
+      --input-bg: #F8F6F2;
+      --error: #B85C3A;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* SCREENS */
+    .screen { display: none; min-height: 100vh; flex-direction: column; }
+    .screen.active { display: flex; }
+
+    /* HEADER */
+    .header {
+      background: var(--dark);
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 10;
+    }
+    .header-left { display: flex; flex-direction: column; gap: 2px; }
+    .header-eyebrow {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 9px; font-weight: 500;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
+    }
+    .header-title {
+      font-family: 'Playfair Display', serif;
+      font-style: italic; font-size: 18px; font-weight: 400;
+      color: #fff; letter-spacing: 0.01em;
+    }
+    .header-right { display: flex; align-items: center; gap: 16px; }
+    .header-right.hidden { display: none; }
+    .visitor-info { text-align: right; }
+    .header-name { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.85); }
+    .header-email { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+    /* CART */
+    .cart { position: relative; display: none; align-items: center; cursor: pointer; }
+    .cart.active { display: flex; }
+    .cart svg { width: 22px; height: 22px; display: block; }
+    .cart-badge {
+      position: absolute; top: -7px; right: -9px;
+      background: var(--gold); color: #fff;
+      font-size: 10px; font-weight: 600; line-height: 1;
+      min-width: 17px; height: 17px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0 4px; pointer-events: none;
+      box-shadow: 0 0 0 2px var(--dark);
+    }
+    @keyframes cartBump {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.35); }
+      100% { transform: scale(1); }
+    }
+    .cart-badge.bump { animation: cartBump 0.4s ease; }
+
+    /* CART PANEL */
+    .cart-panel {
+      position: absolute; top: calc(100% + 16px); right: -6px;
+      background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.20);
+      min-width: 220px; max-width: 78vw; padding: 16px 18px;
+      display: none; z-index: 60; cursor: default; text-align: left;
+    }
+    .cart-panel.open { display: block; }
+    .cart-panel::before {
+      content: ''; position: absolute; top: -6px; right: 13px;
+      width: 11px; height: 11px; background: #fff;
+      border-left: 1px solid var(--border); border-top: 1px solid var(--border);
+      transform: rotate(45deg);
+    }
+    .cart-panel-title {
+      font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 12px;
+    }
+    .cart-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 18px; padding: 7px 0; font-size: 13px; color: var(--text);
+    }
+    .cart-row .unit { font-weight: 500; }
+    .cart-row .qty { color: var(--gold); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .cart-total {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+    }
+    .cart-total b { color: var(--text); font-size: 14px; }
+
+    /* MAIN */
+    .main { flex: 1; padding: 48px 32px 48px; max-width: 560px; width: 100%; margin: 0 auto; }
+
+    /* EYEBROW */
+    .section-eyebrow { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+    .section-eyebrow span {
+      font-size: 9px; font-weight: 500; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .section-eyebrow::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* HEADLINE */
+    .headline {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 8vw, 52px); font-weight: 400;
+      line-height: 1.1; color: var(--text); margin-bottom: 16px;
+    }
+    .headline em { font-style: italic; color: var(--gold); }
+    .subtext { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 40px; max-width: 360px; }
+
+    /* FORM */
+    .field { margin-bottom: 24px; }
+    .field-label {
+      display: block; font-size: 9px; font-weight: 500;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 8px;
+    }
+    .field input, .field select {
+      width: 100%; background: var(--input-bg); border: 1px solid var(--border);
+      border-radius: 4px; padding: 14px 16px; font-family: 'DM Sans', sans-serif;
+      font-size: 14px; color: var(--text); outline: none;
+      transition: border-color 0.15s; appearance: none; -webkit-appearance: none;
+    }
+    .field input::placeholder { color: var(--muted); }
+    .field input:focus, .field select:focus { border-color: var(--gold); }
+    .field.error input, .field.error select { border-color: var(--error); }
+    .field-error { display: none; font-size: 11px; color: var(--error); margin-top: 6px; }
+    .field.error .field-error { display: block; }
+
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      content: ''; position: absolute; right: 16px; top: 50%;
+      transform: translateY(-50%); width: 0; height: 0;
+      border-left: 4px solid transparent; border-right: 4px solid transparent;
+      border-top: 5px solid var(--muted); pointer-events: none;
+    }
+
+    /* Product ID special — large */
+    .field-product input {
+      font-size: 28px; font-family: 'Playfair Display', serif; font-weight: 400;
+      padding: 24px 20px; text-align: center; letter-spacing: 0.04em;
+      color: var(--text); background: #fff; border: 1.5px solid var(--border);
+    }
+    .field-product input::placeholder {
+      font-size: 18px; font-family: 'DM Sans', sans-serif;
+      color: var(--border); letter-spacing: 0;
+    }
+    .field-product input:focus { border-color: var(--gold); }
+
+    /* BUTTON */
+    .btn {
+      width: 100%; background: var(--gold); color: #fff; border: none;
+      border-radius: 4px; padding: 16px 24px; font-family: 'DM Sans', sans-serif;
+      font-size: 11px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      gap: 10px; transition: background 0.15s, transform 0.1s; margin-top: 8px;
+    }
+    .btn:hover { background: var(--gold-light); }
+    .btn:active { transform: scale(0.99); }
+    .btn:disabled { opacity: 0.7; cursor: default; }
+    .btn .arrow { font-size: 14px; transition: transform 0.15s; }
+    .btn:hover .arrow { transform: translateX(3px); }
+
+    /* START OVER LINK */
+    .startover { margin-top: 28px; font-size: 12px; color: var(--muted); cursor: pointer; text-align: center; }
+    .startover span { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; }
+
+    /* SUCCESS */
+    .success-screen {
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 100vh; background: var(--cream); padding: 40px 32px; text-align: center;
+    }
+    .success-screen.active { display: flex; }
+    .success-icon {
+      width: 56px; height: 56px; border-radius: 50%; background: var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 24px; font-size: 22px; color: #fff;
+    }
+    .success-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 400; margin-bottom: 12px; }
+    .success-sub { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 32px; max-width: 280px; }
+    .btn-another {
+      background: transparent; border: 1px solid var(--border); color: var(--text);
+      border-radius: 4px; padding: 12px 24px; font-family: 'DM Sans', sans-serif;
+      font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    .btn-another:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* FOOTER */
+    .footer {
+      text-align: center; padding: 20px 32px; font-size: 10px;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--border); flex-shrink: 0;
+    }
+
+    /* MOBILE */
+    @media (max-width: 480px) {
+      .header { padding: 16px 20px; }
+      .main { padding: 36px 20px 36px; }
+      .footer { padding: 16px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SCREEN 1: WELCOME -->
+<div class="screen active" id="screen1">
+  <header class="header">
+    <div class="header-left">
+      <span class="header-eyebrow">Delta Galil Innovation</span>
+      <span class="header-title">Design Synergy Summit</span>
+    </div>
+    <div class="header-right hidden" id="header-visitor"></div>
+  </header>
+
+  <main class="main">
+    <div class="section-eyebrow"><span>Welcome</span></div>
+    <h1 class="headline">Let's get<br>you <em>started</em></h1>
+    <p class="subtext">Fill in your details once — they carry across every booth you visit.</p>
+
+    <div class="field" id="f-name">
+      <label class="field-label" for="inp-name">Your name</label>
+      <input id="inp-name" type="text" placeholder="First and last name" autocomplete="name" />
+      <span class="field-error">Please enter your name.</span>
+    </div>
+
+    <div class="field" id="f-email">
+      <label class="field-label" for="inp-email">Your email</label>
+      <input id="inp-email" type="email" placeholder="you@deltagalil.com" autocomplete="email" />
+      <span class="field-error">Please enter a valid email address.</span>
+    </div>
+
+    <div class="field" id="f-unit">
+      <label class="field-label" for="inp-unit">Your unit</label>
+      <div class="select-wrap">
+        <select id="inp-unit">
+          <option value="">Which unit are you from?</option>
+          <option>PS SALVAGE</option><option>SPLENDID</option><option>DELTA USA</option>
+          <option>D2</option><option>DELTA UK</option><option>EMINANCE</option>
+          <option>ATHENA</option><option>SCHIESSER</option><option>EMINENCE</option>
+          <option>DELTA ISRAEL</option><option>BOGART</option><option>GUM</option>
+          <option>DELTA US PL</option><option>DELTA US D2</option><option>SPLENDID & MBB</option>
+          <option>DELTA UK & AUBURN</option><option>RND</option><option>DGV</option>
+          <option>GDM DESIGN</option><option>BARE NECESSITIES</option><option>DGBI</option>
+          <option>OB</option><option>DELTA INDIA</option>
+        </select>
+      </div>
+      <span class="field-error">Please select your unit.</span>
+    </div>
+
+    <button class="btn" onclick="goToScreen2()">
+      Enter the summit <span class="arrow">&rarr;</span>
+    </button>
+  </main>
+
+  <footer class="footer">Delta Galil &middot; Design Synergy Summit 2026</footer>
+</div>
+
+<!-- SCREEN 2: SAMPLE REQUEST -->
+<div class="screen" id="screen2">
+  <header class="header">
+    <div class="header-left">
+      <span class="header-eyebrow">Delta Galil Innovation</span>
+      <span class="header-title">Design Synergy Summit</span>
+    </div>
+    <div class="header-right" id="header-visitor2">
+      <div class="cart" id="cart" onclick="toggleCart(event)" aria-label="Your list" title="Your list">
+        <svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 7h12l-1 13H7L6 7z"/>
+          <path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+        </svg>
+        <span class="cart-badge" id="cart-badge">0</span>
+        <div class="cart-panel" id="cart-panel" onclick="event.stopPropagation()">
+          <div class="cart-panel-title">Your requests</div>
+          <div id="cart-rows"></div>
+          <div class="cart-total"><span>Total</span><b id="cart-total">0</b></div>
+        </div>
+      </div>
+      <div class="visitor-info">
+        <div class="header-name" id="hdr-name"></div>
+        <div class="header-email" id="hdr-email"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="section-eyebrow"><span>Product interest</span></div>
+    <h1 class="headline">Interested in<br>a <em>product</em>?</h1>
+    <p class="subtext">Enter the product ID from the tag, select the unit, and send.</p>
+
+    <div class="field field-product" id="f-pid">
+      <label class="field-label" for="inp-pid">Product ID</label>
+      <input id="inp-pid" type="text" placeholder="Product ID" autocomplete="off" autocapitalize="characters" />
+      <span class="field-error">Please enter a product ID.</span>
+    </div>
+
+    <div class="field" id="f-punit">
+      <label class="field-label" for="inp-punit">Product's unit</label>
+      <div class="select-wrap">
+        <select id="inp-punit">
+          <option value="">Select a unit...</option>
+          <option>PS SALVAGE</option><option>SPLENDID</option><option>DELTA USA</option>
+          <option>D2</option><option>DELTA UK</option><option>EMINANCE</option>
+          <option>ATHENA</option><option>SCHIESSER</option><option>EMINENCE</option>
+          <option>DELTA ISRAEL</option><option>BOGART</option><option>GUM</option>
+          <option>DELTA US PL</option><option>DELTA US D2</option><option>SPLENDID & MBB</option>
+          <option>DELTA UK & AUBURN</option><option>RND</option><option>DGV</option>
+          <option>GDM DESIGN</option><option>BARE NECESSITIES</option><option>DGBI</option>
+          <option>OB</option><option>DELTA INDIA</option>
+        </select>
+      </div>
+      <span class="field-error">Please select a unit.</span>
+    </div>
+
+    <button class="btn" onclick="submitRequest()">
+      I'm interested — contact me <span class="arrow">&rarr;</span>
+    </button>
+
+    <p class="startover" id="startover-line" onclick="startOver()">Not <span id="startover-name">you</span>? Start over</p>
+  </main>
+
+  <footer class="footer">Delta Galil &middot; Design Synergy Summit 2026</footer>
+</div>
+
+<!-- SUCCESS -->
+<div class="success-screen" id="screen-success">
+  <div class="success-icon">&#10003;</div>
+  <h2 class="success-title">Request sent</h2>
+  <p class="success-sub" id="success-msg">We'll be in touch.</p>
+  <button class="btn-another" onclick="requestAnother()">Add another</button>
+</div>
+
+<script>
+  // ==============================================================
+  //  PASTE YOUR POWER AUTOMATE URL BELOW (between the quotes)
+  // ==============================================================
+  const FLOW_URL = "https://default49c535025f5d45769bd6bd4e1842ef.33.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/92175ba154054680a20800d06162d624/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=S-IlWzx2GF3SKOlUpW0evfGsSQJYmQ8SwkE0Rw1P7bE";
+  // ==============================================================
+
+  const STORAGE_KEY = 'summitVisitor';
+  const ORDERS_KEY = 'summitOrders';
+
+  // Visitor state — lives in memory + (once entered) on this phone only
+  const visitor = { name: '', email: '', unit: '' };
+
+  function getOrders() {
+    try {
+      const v = JSON.parse(localStorage.getItem(ORDERS_KEY) || '{}');
+      if (v && typeof v === 'object' && !Array.isArray(v)) return v;
+      return {};
+    } catch (e) { return {}; }
+  }
+  function getTotal() {
+    const o = getOrders(); let t = 0;
+    for (const k in o) { t += o[k]; }
+    return t;
+  }
+
+  function updateCart(animate) {
+    const total = getTotal();
+    const cart = document.getElementById('cart');
+    const badge = document.getElementById('cart-badge');
+    badge.textContent = total;
+    if (total > 0) {
+      cart.classList.add('active');
+      if (animate) {
+        badge.classList.remove('bump');
+        void badge.offsetWidth; // restart the animation
+        badge.classList.add('bump');
+      }
+    } else {
+      cart.classList.remove('active');
+      document.getElementById('cart-panel').classList.remove('open');
+    }
+  }
+
+  function renderCartPanel() {
+    const orders = getOrders();
+    const rows = document.getElementById('cart-rows');
+    rows.innerHTML = '';
+    Object.keys(orders).forEach(function (u) {
+      const row = document.createElement('div');
+      row.className = 'cart-row';
+      const unit = document.createElement('span');
+      unit.className = 'unit'; unit.textContent = u;
+      const qty = document.createElement('span');
+      qty.className = 'qty'; qty.textContent = '\u00d7' + orders[u];
+      row.appendChild(unit); row.appendChild(qty);
+      rows.appendChild(row);
+    });
+    document.getElementById('cart-total').textContent = getTotal();
+  }
+
+  function toggleCart(e) {
+    e.stopPropagation();
+    const panel = document.getElementById('cart-panel');
+    if (panel.classList.contains('open')) {
+      panel.classList.remove('open');
+    } else {
+      renderCartPanel();
+      panel.classList.add('open');
+    }
+  }
+
+  // Close the panel when tapping anywhere else
+  document.addEventListener('click', function () {
+    const panel = document.getElementById('cart-panel');
+    if (panel) panel.classList.remove('open');
+  });
+
+  function validate1() {
+    let ok = true;
+    const name = document.getElementById('inp-name').value.trim();
+    const email = document.getElementById('inp-email').value.trim();
+    const unit = document.getElementById('inp-unit').value;
+
+    document.getElementById('f-name').classList.toggle('error', !name);
+    document.getElementById('f-email').classList.toggle('error', !email || !email.includes('@'));
+    document.getElementById('f-unit').classList.toggle('error', !unit);
+
+    if (!name || !email || !email.includes('@') || !unit) ok = false;
+    return ok;
+  }
+
+  function showScreen2() {
+    document.getElementById('hdr-name').textContent = visitor.name;
+    document.getElementById('hdr-email').textContent = visitor.email;
+    document.getElementById('startover-name').textContent = visitor.name.split(' ')[0] || 'you';
+    document.getElementById('screen1').classList.remove('active');
+    document.getElementById('screen-success').classList.remove('active');
+    document.getElementById('screen2').classList.add('active');
+    updateCart(true);
+    window.scrollTo(0, 0);
+  }
+
+  function goToScreen2() {
+    if (!validate1()) return;
+    visitor.name = document.getElementById('inp-name').value.trim();
+    visitor.email = document.getElementById('inp-email').value.trim();
+    visitor.unit = document.getElementById('inp-unit').value;
+
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(visitor)); } catch (e) {}
+    showScreen2();
+  }
+
+  function validate2() {
+    const pid = document.getElementById('inp-pid').value.trim();
+    const punit = document.getElementById('inp-punit').value;
+    document.getElementById('f-pid').classList.toggle('error', !pid);
+    document.getElementById('f-punit').classList.toggle('error', !punit);
+    return pid && punit;
+  }
+
+  async function submitRequest() {
+    if (!validate2()) return;
+
+    const pid = document.getElementById('inp-pid').value.trim();
+    const punit = document.getElementById('inp-punit').value;
+    const btn = document.querySelector('#screen2 .btn');
+
+    btn.textContent = 'Sending...';
+    btn.disabled = true;
+
+    const payload = {
+      visitorName: visitor.name,
+      visitorEmail: visitor.email,
+      visitorUnit: visitor.unit,
+      productId: pid,
+      productUnit: punit
+    };
+
+    // Send directly to Microsoft (Power Automate) — never touches the Vercel server.
+    // no-cors + text/plain keeps the browser from blocking the cross-site post.
+    try {
+      await fetch(FLOW_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(payload)
+      });
+    } catch (e) {
+      // no-cors responses can't be read; the row still lands. Proceed.
+    }
+
+    // Tally this request by unit (persists on this phone)
+    const orders = getOrders();
+    orders[punit] = (orders[punit] || 0) + 1;
+    try { localStorage.setItem(ORDERS_KEY, JSON.stringify(orders)); } catch (e) {}
+
+    document.getElementById('success-msg').textContent =
+      "Thanks, " + (visitor.name.split(' ')[0]) + " — " + punit + " will be in touch soon.";
+
+    document.getElementById('screen2').classList.remove('active');
+    document.getElementById('screen-success').classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function requestAnother() {
+    document.getElementById('inp-pid').value = '';
+    document.getElementById('inp-punit').value = '';
+    document.getElementById('f-pid').classList.remove('error');
+    document.getElementById('f-punit').classList.remove('error');
+    const btn = document.querySelector('#screen2 .btn');
+    btn.innerHTML = 'I\'m interested — contact me <span class="arrow">&rarr;</span>';
+    btn.disabled = false;
+
+    document.getElementById('screen-success').classList.remove('active');
+    document.getElementById('screen2').classList.add('active');
+    updateCart(true);
+    window.scrollTo(0, 0);
+  }
+
+  function startOver() {
+    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(ORDERS_KEY); } catch (e) {}
+    visitor.name = ''; visitor.email = ''; visitor.unit = '';
+    ['inp-name','inp-email','inp-unit','inp-pid','inp-punit'].forEach(function (id) {
+      document.getElementById(id).value = '';
+    });
+    updateCart(false);
+    document.getElementById('screen2').classList.remove('active');
+    document.getElementById('screen-success').classList.remove('active');
+    document.getElementById('screen1').classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  // On load: if this phone already has the visitor's details, skip Screen 1.
+  (function initFromStorage() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && saved.name && saved.email && saved.unit) {
+        visitor.name = saved.name;
+        visitor.email = saved.email;
+        visitor.unit = saved.unit;
+        showScreen2();
+      }
+    } catch (e) {}
+  })();
+</script>
+</body>
+</html>
